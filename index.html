@@ -1,756 +1,556 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Our Secret Garden 🌷</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Georgia,serif;color:#563e56;
- background:#f8eaf3;
-}
-header{
- text-align:center;padding:25px 12px 15px;
- background:linear-gradient(120deg,#f9e2f0,#e9e0fa);
-}
-h1{font-size:clamp(27px,6vw,42px);font-weight:normal;margin:8px}
-header p{font-style:italic;margin:8px;font-size:14px}
-.scene{
- height:650px;max-height:76vh;min-height:510px;
- position:relative;overflow:hidden;
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>OUR WORLD — A Garden of Two</title>
+<title>Our Forever Garden 🌷</title>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#182b35;font-family:Georgia,serif}
-#world{position:fixed;inset:0}
-#ui{position:fixed;inset:0;pointer-events:none;color:white}
-header{
- position:absolute;top:12px;left:0;right:0;text-align:center;
- text-shadow:0 2px 12px #182b35
-}
-header h1{font-weight:normal;letter-spacing:4px;margin:5px;font-size:25px}
-header p{font-size:12px;font-style:italic;margin:5px}
-.panel{
- position:absolute;bottom:0;left:0;right:0;
- background:linear-gradient(transparent,#172b2beF 12%);
- padding:28px 10px 15px;pointer-events:auto;
-}
-.tools{display:flex;gap:8px;overflow-x:auto;padding:7px 3px}
-button{
- flex-shrink:0;background:#f5e4ed;color:#68445f;
- border:1px solid #e6b9d2;border-radius:22px;
- padding:10px 14px;font:14px Georgia
-}
-button.active{background:#bd83a9;color:white}
-#status{text-align:center;font-size:12px;margin:4px}
-.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-#hint{position:absolute;top:85px;left:0;right:0;text-align:center;
- font-size:12px;text-shadow:0 2px 6px black}
+body{margin:0;background:#111b19;color:#fff;font-family:Georgia,serif;overflow:hidden}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+header{text-align:center;text-shadow:0 3px 12px #18221c}
+h1{font-size:clamp(24px,6vw,38px);color:#ffe3f0;margin:8px}
+header p{font-style:italic;color:#f4d4e9;margin:4px}
+.panel{pointer-events:auto;background:#1d2630df;backdrop-filter:blur(15px);border:1px solid #f5c9e555;border-radius:20px;padding:12px;margin:0 auto;width:min(480px,100%);max-height:43vh;overflow:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}
+.stat{background:#ffffff12;padding:8px 3px;border-radius:12px;font-size:12px}
+.stat b{display:block;font-size:19px;color:#ffe1ed;margin-top:4px}
+button{border:1px solid #f5d1e355;background:linear-gradient(120deg,#e8a4c6,#b9a1df);color:#30243a;padding:11px 13px;border-radius:25px;font-weight:bold;margin:4px;font-size:13px;cursor:pointer}
+button.secondary{background:#ffffff15;color:white}
+button:active{transform:scale(.96)}
+#message{font-size:13px;color:#ffe0ed;text-align:center;min-height:20px;margin:7px}
+#selected{font-size:12px;color:#f6d8ee;text-align:center;margin:6px}
+#diary{display:none;position:fixed;inset:7%;z-index:5;background:#211c2beF;border:1px solid #edc6e8;border-radius:20px;padding:18px;overflow:auto}
+#diary h2{color:#ffe0ef}
+.event{border-bottom:1px solid #ffffff22;padding:10px;font-size:13px;line-height:1.6}
+#diary button{position:sticky;top:0}
+#hint{position:fixed;top:110px;left:0;right:0;text-align:center;color:white;font-size:12px;text-shadow:0 2px 6px #222;pointer-events:none}
+#setup{position:fixed;inset:0;background:#111b19;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:#302438;padding:25px;border-radius:23px;text-align:center;width:min(410px,100%);border:1px solid #f2cbe866}
+input{padding:12px;border-radius:12px;border:1px solid #d9a5d0;background:#211a2b;color:white;width:100%;margin:7px 0;font-size:16px}
+small{color:#dbc9dc;line-height:1.6}
 </style>
 </head>
 <body>
-<div id="world"></div>
-<div id="ui">
-<header>
-<h1>OUR WORLD</h1>
-<p>A little universe made by two hearts ♡</p>
-</header>
-<div id="hint">Drag to explore • Pinch to zoom • Choose an object to build</div>
-<div class="panel">
- <div class="tools" id="library">
-  <button onclick="add('tree')">🌳 Blossom tree</button>
-  <button onclick="add('rose')">🌹 Rose garden</button>
-  <button onclick="add('lavender')">💜 Lavender</button>
-  <button onclick="add('lamp')">🏮 Lantern</button>
-  <button onclick="add('bench')">🪑 Bench</button>
-  <button onclick="add('arch')">🌸 Rose arch</button>
-  <button onclick="add('pond')">💧 Pond</button>
-  <button onclick="add('crystal')">✨ Crystal</button>
-  <button onclick="add('fountain')">⛲ Fountain</button>
-  <button onclick="add('heart')">💗 Heart</button>
+
+<div id="setup">
+ <div class="box">
+  <div style="font-size:48px">🌷</div>
+  <h1>Our Forever Garden</h1>
+  <p>Two hearts. One little universe.</p>
+  <input id="myname" placeholder="Your name">
+  <input id="lovename" placeholder="Your partner's name">
+  <button id="enter">Enter our secret garden ✨</button>
+  <p><small>This is your private garden. Your partner won't receive any notification or access yet.</small></p>
  </div>
- <div class="controls">
-  <button onclick="rotate(-.25)">↶ Rotate</button>
-  <button onclick="rotate(.25)">Rotate ↷</button>
-  <button onclick="resize(.8)">− Size</button>
-  <button onclick="resize(1.25)">+ Size</button>
-  <button onclick="undo()">↶ Undo</button>
-  <button onclick="removeSelected()">Delete</button>
-  <button onclick="mode()">Move / Place</button>
-  <button onclick="sky()">☀ Day / Night</button>
-  <button onclick="cinema()">🎬 Movie view</button>
- </div>
- <div id="status">Your world is waiting to be created. ♡</div>
-</div>
 </div>
 
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
- }
-}
-</script>
+<div id="ui">
+ <header>
+  <h1>Our Forever Garden</h1>
+  <p>Love grows here, one day at a time.</p>
+ </header>
+ <div id="hint">Drag to explore · Tap a flower to select it · Pinch to zoom</div>
+ <div class="panel">
+  <div class="stats">
+   <div class="stat">🌸 Flowers<b id="count">0</b></div>
+   <div class="stat">💧 Waterings<b id="watercount">0</b></div>
+   <div class="stat">🌿 Garden days<b id="days">1</b></div>
+  </div>
+  <div id="selected">Select a flower in your garden.</div>
+  <div style="text-align:center">
+   <button id="water">💧 Water selected</button>
+   <button id="plant">🌱 Plant flower</button>
+   <button id="diarybtn" class="secondary">📖 Our diary</button>
+   <button id="sky" class="secondary">🌙 Night</button>
+  </div>
+  <div id="message">A beautiful story begins with a seed. ❤️</div>
+ </div>
+</div>
+
+<div id="diary">
+ <button id="close">Close ✕</button>
+ <h2>📖 Our Garden Diary</h2>
+ <p id="diaryintro" style="color:#e9cce8"></p>
+ <div id="events"></div>
+</div>
+
 <script type="module">
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {OrbitControls} from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9dbbd1);
-scene.fog=new THREE.Fog(0x9dbbd1,35,100);
+const $=id=>document.getElementById(id);
+const KEY='foreverGarden_v3';
+const today=()=>new Date().toISOString().slice(0,10);
+const dateText=d=>new Date(d+'T12:00:00').toLocaleDateString(
+ undefined,{day:'numeric',month:'long',year:'numeric'});
 
-const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,200);
-camera.position.set(15,13,20);
+let data={name:'You',love:'Your love',plants:[],history:[],totalWater:0,created:today()};
+let scene,camera,renderer,controls,raycaster,mouse;
+let selected=null,objects=[],drops=[],ripples=[],leaves=[];
+let night=false,clock=new THREE.Clock();
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.2;
-document.getElementById('world').appendChild(renderer.domElement);
-
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,1,0);
-controls.enableDamping=true;
-controls.maxPolarAngle=Math.PI*.47;
-controls.minDistance=5;
-controls.maxDistance=45;
-
-scene.add(new THREE.HemisphereLight(0xffe8ed,0x405a42,2));
-const sun=new THREE.DirectionalLight(0xffe1b6,3);
-sun.position.set(-12,22,12);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-scene.add(sun);
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(65,65),
- new THREE.MeshStandardMaterial({color:0x477d50,roughness:1})
-);
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
-
-function mat(color,roughness=.8){
- return new THREE.MeshStandardMaterial({color,roughness});
+function save(){localStorage.setItem(KEY,JSON.stringify(data));updateUI()}
+function load(){
+ try{
+  const s=localStorage.getItem(KEY);
+  if(s)data=JSON.parse(s);
+ }catch(e){console.warn(e)}
 }
-function mesh(geo,material,x,y,z,parent=scene){
- const m=new THREE.Mesh(geo,material);
- m.position.set(x,y,z);
- m.castShadow=true;m.receiveShadow=true;
- parent.add(m);return m;
+function log(type,detail){
+ data.history.unshift({date:new Date().toISOString(),type,detail});
+ save();
 }
-
-const green=mat(0x39794c);
-const wood=mat(0x79503e);
-const pink=mat(0xe58aaf);
-const gold=mat(0xe8c278);
-const white=mat(0xffe8ef);
-
-function tree(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- mesh(new THREE.CylinderGeometry(.23,.4,3,9),wood,0,1.5,0,g);
- for(let i=0;i<8;i++){
-  const a=i*Math.PI/4;
-  const b=mesh(new THREE.IcosahedronGeometry(1.15,2),
-   mat(i%2?0x679a66:0x54875e),
-   Math.cos(a)*.65,3.1+(i%3)*.3,Math.sin(a)*.65,g);
-  b.scale.set(1,1.15,1);
+function updateUI(){
+ $('count').textContent=data.plants.length;
+ $('watercount').textContent=data.totalWater;
+ $('days').textContent=Math.max(1,Math.floor(
+ (Date.now()-new Date(data.created+'T00:00:00').getTime())/86400000)+1);
+ if(selected){
+  const p=data.plants.find(x=>x.id===selected);
+  if(p)$('selected').textContent=p.name+' · '+p.stage+' · watered '+p.waterings+' times';
  }
- for(let i=0;i<20;i++){
-  const a=Math.random()*Math.PI*2;
-  const r=Math.random()*1.5;
-  mesh(new THREE.SphereGeometry(.13,8,8),pink,
-   Math.cos(a)*r,3+Math.random()*1.5,Math.sin(a)*r,g);
- }
- return g;
+}
+function message(s){$('message').textContent=s}
+
+function mat(color,roughness=.65,metalness=0){
+ return new THREE.MeshStandardMaterial({color,roughness,metalness});
 }
 
-function flowers(x,z,color=0xe88bb0){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- const petal=mat(color);
- for(let i=0;i<9;i++){
-  const a=i*Math.PI*2/9;
-  const h=.5+Math.random()*.5;
-  mesh(new THREE.CylinderGeometry(.025,.035,h,6),green,
-   Math.cos(a)*.3,h/2,Math.sin(a)*.3,g);
-  const head=new THREE.Group();g.add(head);
-  head.position.set(Math.cos(a)*.3,h,Math.sin(a)*.3);
-  for(let j=0;j<5;j++){
-   const t=j*Math.PI*2/5;
-   const p=mesh(new THREE.SphereGeometry(.13,10,8),petal,
-    Math.cos(t)*.15,0,Math.sin(t)*.15,head);
-   p.scale.set(.75,1.5,.75);
-  }
-  mesh(new THREE.SphereGeometry(.09,10,8),gold,0,.03,0,head);
- }
- return g;
-}
+function init(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color('#b9d5db');
+ scene.fog=new THREE.FogExp2('#b9d5db',.014);
+ camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,150);
+ camera.position.set(13,11,17);
 
-function pond(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- mesh(new THREE.CylinderGeometry(2,2,.3,48),mat(0xb7a38b),0,.15,0,g);
- const water=mesh(new THREE.CircleGeometry(1.85,48),
- mat(0x55b8c9,.2),0,.32,0,g);
- water.rotation.x=-Math.PI/2;
- return g;
-}
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.25;
+ document.body.appendChild(renderer.domElement);
 
-function arch(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- for(let side of [-1,1]){
-  mesh(new THREE.CylinderGeometry(.13,.17,3,12),wood,
-   side*1.4,1.5,0,g);
- }
- const top=mesh(new THREE.TorusGeometry(1.4,.15,10,32,Math.PI),
- wood,0,3,0,g);
- top.rotation.z=Math.PI;
- for(let i=0;i<18;i++){
-  const a=Math.PI*i/17;
-  const p=mesh(new THREE.SphereGeometry(.17,10,8),pink,
-   Math.cos(a)*1.4,3+Math.sin(a)*1.4,0,g);
- }
- return g;
-}
-
-function lamp(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- mesh(new THREE.CylinderGeometry(.08,.14,2,10),wood,0,1,0,g);
- mesh(new THREE.SphereGeometry(.25,16,12),gold,0,2.1,0,g);
- const light=new THREE.PointLight(0xffd58d,2,5);
- light.position.set(0,2.1,0);g.add(light);
- return g;
-}
-
-function bench(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- mesh(new THREE.BoxGeometry(2,.18,.6),wood,0,.9,0,g);
- mesh(new THREE.BoxGeometry(2,.65,.15),wood,0,1.25,-.25,g);
- for(let x1 of [-.8,.8]){
-  mesh(new THREE.BoxGeometry(.14,.9,.14),wood,x1,.45,0,g);
- }
- return g;
-}
-
-function fountain(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- mesh(new THREE.CylinderGeometry(1.2,1.4,.5,32),gold,0,.25,0,g);
- mesh(new THREE.CylinderGeometry(.7,.8,.35,32),mat(0x80bdc2),0,.65,0,g);
- mesh(new THREE.CylinderGeometry(.15,.22,1.3,12),gold,0,1.25,0,g);
- const water=mesh(new THREE.SphereGeometry(.12,12,10),
- mat(0x9de8f3),0,2,0,g);
- water.scale.set(.7,1.6,.7);
- return g;
-}
-
-function heart(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,1,z);
- const a=mesh(new THREE.SphereGeometry(.6,24,16),mat(0xd95d91),-.35,.3,0,g);
- const b=mesh(new THREE.SphereGeometry(.6,24,16),mat(0xd95d91),.35,.3,0,g);
- const tip=mesh(new THREE.ConeGeometry(.85,.9,4),mat(0xd95d91),0,-.35,0,g);
- tip.rotation.y=Math.PI/4;
- return g;
-}
-
-function crystal(x,z){
- const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
- const c=mesh(new THREE.OctahedronGeometry(.8,0),
- new THREE.MeshStandardMaterial({color:0xc9a9ff,metalness:.3,roughness:.15}),0,1,0,g);
- c.scale.y=1.7;
- const light=new THREE.PointLight(0xc5a5ff,1.5,6);
- light.position.set(0,1,0);g.add(light);
- return g;
-}
-
-function make(type,x,z){
- if(type==='tree')return tree(x,z);
- if(type==='rose')return flowers(x,z,0xe65c91);
- if(type==='lavender')return flowers(x,z,0x9976cf);
- if(type==='lamp')return lamp(x,z);
- if(type==='bench')return bench(x,z);
- if(type==='arch')return arch(x,z);
- if(type==='pond')return pond(x,z);
- if(type==='fountain')return fountain(x,z);
- if(type==='heart')return heart(x,z);
- if(type==='crystal')return crystal(x,z);
-}
-
-let selected=null,objects=[],history=[],placing=false;
-function select(o){
- selected=o;
- document.getElementById('status').textContent=
- 'Selected object • Move it by tapping a new place.';
-}
-
-function add(type){
- const o=make(type,(Math.random()-.5)*5,(Math.random()-.5)*5);
- objects.push(o);
- history.push({type:'add',object:o});
- select(o);
- document.getElementById('status').textContent=
- 'New object added! Tap the garden to position it.';
- placing=true;
-}
-
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-const floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-const hit=new THREE.Vector3();
-
-renderer.domElement.addEventListener('pointerdown',e=>{
- if(!selected||!placing)return;
- pointer.x=e.clientX/innerWidth*2-1;
- pointer.y=-(e.clientY/innerHeight)*2+1;
- raycaster.setFromCamera(pointer,camera);
- if(raycaster.ray.intersectPlane(floor,hit)){
-  selected.position.x=hit.x;
-  selected.position.z=hit.z;
-  placing=false;
-  document.getElementById('status').textContent='Beautifully placed. ♡';
- }
-});
-
-window.add=function(type){add(type)};
-window.rotate=function(v){if(selected)selected.rotation.y+=v};
-window.resize=function(v){
- if(selected)selected.scale.multiplyScalar(v);
-};
-window.removeSelected=function(){
- if(!selected)return;
- scene.remove(selected);
- objects=objects.filter(o=>o!==selected);
- selected=null;
- document.getElementById('status').textContent='Object removed.';
-};
-window.undo=function(){
- const h=history.pop();
- if(h&&h.type==='add'){
-  scene.remove(h.object);
-  objects=objects.filter(o=>o!==h.object);
-  selected=null;
- }
-};
-window.mode=function(){
- placing=!placing;
- document.getElementById('status').textContent=
- placing?'Tap a new location in the garden.':'Explore your garden.';
-};
-let dark=false;
-window.sky=function(){
- dark=!dark;
- const c=dark?0x171d42:0x9dbbd1;
- scene.background.setHex(c);
- scene.fog.color.setHex(c);
- sun.intensity=dark?.35:3;
- scene.traverse(o=>{
-  if(o.isPointLight)o.intensity=dark?3:2;
- });
- document.getElementById('status').textContent=
- dark?'Our garden beneath the stars.':'A new day in our garden.';
-};
-let cinematic=false;
-window.cinema=function(){
- cinematic=!cinematic;
- controls.autoRotate=cinematic;
- controls.autoRotateSpeed=.7;
+ controls=new OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=true;
  controls.target.set(0,1,0);
- document.getElementById('status').textContent=
- cinematic?'🎬 Cinematic camera activated.':'Camera control restored.';
-};
+ controls.maxPolarAngle=Math.PI*.48;
+ controls.minDistance=7;
+ controls.maxDistance=32;
 
-tree(-7,-6);
-tree(7,-7);
-tree(-8,6);
-tree(8,7);
-arch(0,-6);
-pond(0,2);
-fountain(0,2);
-bench(-3,1);
-lamp(-4,-3);
-lamp(4,-3);
-flowers(-5,4,0xe88bb0);
-flowers(5,4,0x9a78cc);
-flowers(-4,-5,0xffc4d3);
-flowers(4,-5,0xe7a0ba);
+ scene.add(new THREE.HemisphereLight(0xe9f5ff,0x56613e,1.8));
+ const sunlight=new THREE.DirectionalLight(0xffe5c2,3.1);
+ sunlight.position.set(-9,16,8);
+ sunlight.castShadow=true;
+ sunlight.shadow.mapSize.set(2048,2048);
+ sunlight.shadow.camera.left=-22;
+ sunlight.shadow.camera.right=22;
+ sunlight.shadow.camera.top=22;
+ sunlight.shadow.camera.bottom=-22;
+ scene.add(sunlight);
 
-const butterflies=[];
-for(let i=0;i<7;i++){
- const b=new THREE.Group();scene.add(b);
- const wingmat=new THREE.MeshStandardMaterial({
- color:i%2?0xf3b5db:0xffe2a5,side:THREE.DoubleSide
- });
- for(let s of [-1,1]){
-  const w=mesh(new THREE.SphereGeometry(.18,12,8),wingmat,
-   s*.17,0,0,b);
-  w.scale.set(1.5,1,.3);
+ // Ground
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(100,100),
+  mat('#456c42',1)
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
+ scene.add(ground);
+
+ // Flower garden soil
+ for(let i=0;i<6;i++){
+  const x=(i%3-1)*5.2;
+  const z=Math.floor(i/3)*-5;
+  const bed=new THREE.Mesh(
+   new THREE.CylinderGeometry(2.25,2.4,.3,48),
+   mat('#644a36')
+  );
+  bed.position.set(x,.15,z);
+  bed.receiveShadow=true;
+  scene.add(bed);
+  const soil=new THREE.Mesh(
+   new THREE.CircleGeometry(2.18,48),mat('#352b25')
+  );
+  soil.rotation.x=-Math.PI/2;
+  soil.position.set(x,.31,z);
+  scene.add(soil);
  }
- b.position.set(Math.random()*12-6,2+Math.random()*3,
- Math.random()*12-6);
- butterflies.push(b);
+
+ // Path
+ for(let i=0;i<18;i++){
+  const stone=new THREE.Mesh(
+   new THREE.CylinderGeometry(.48,.52,.13,8),
+   mat('#c8b9a9')
+  );
+  stone.position.set(Math.sin(i*.32)*1.4,.13,9-i*1.12);
+  stone.rotation.y=i*.24;
+  stone.receiveShadow=true;
+  scene.add(stone);
+ }
+
+ // Trees with layered foliage
+ for(let i=0;i<10;i++){
+  const x=(i%5)*8-16,z=Math.floor(i/5)*-15-5;
+  const trunk=new THREE.Mesh(
+   new THREE.CylinderGeometry(.2,.37,3.8,12),
+   mat('#65432d')
+  );
+  trunk.position.set(x,1.9,z);
+  trunk.castShadow=true;
+  scene.add(trunk);
+  for(let j=0;j<7;j++){
+   const crown=new THREE.Mesh(
+    new THREE.SphereGeometry(1.25,18,14),
+    mat(j%2?'#477e49':'#588b4b')
+   );
+   crown.position.set(x+(Math.random()-.5)*1.8,
+    3.2+Math.random()*1.5,z+(Math.random()-.5)*1.8);
+   crown.castShadow=true;
+   crown.userData.sway=Math.random()*6;
+   scene.add(crown);
+   leaves.push(crown);
+  }
+ }
+
+ // Pond
+ const pond=new THREE.Mesh(
+  new THREE.CircleGeometry(2.4,64),
+  new THREE.MeshStandardMaterial({
+   color:'#4aafc4',metalness:.35,roughness:.16,
+   transparent:true,opacity:.9
+  })
+ );
+ pond.rotation.x=-Math.PI/2;
+ pond.position.set(-6,.16,5);
+ scene.add(pond);
+ const rim=new THREE.Mesh(
+  new THREE.TorusGeometry(2.4,.16,10,64),
+  mat('#c5b4a0')
+ );
+ rim.rotation.x=Math.PI/2;
+ rim.position.set(-6,.18,5);
+ scene.add(rim);
+
+ // Fountain
+ const base=new THREE.Mesh(
+  new THREE.CylinderGeometry(1.1,1.3,.32,40),mat('#d5c5b7')
+ );
+ base.position.set(0,.45,-1);
+ scene.add(base);
+ const pool=new THREE.Mesh(
+  new THREE.CylinderGeometry(.94,.94,.1,40),
+  new THREE.MeshPhysicalMaterial({
+   color:'#70cbe2',roughness:.08,metalness:.2,
+   transparent:true,opacity:.8
+  })
+ );
+ pool.position.set(0,.65,-1);
+ scene.add(pool);
+ const column=new THREE.Mesh(
+  new THREE.CylinderGeometry(.19,.3,1.1,20),mat('#e1d0c2')
+ );
+ column.position.set(0,1.15,-1);
+ scene.add(column);
+
+ // Grass blades
+ const grassMat=mat('#83a65a');
+ const grassGeo=new THREE.ConeGeometry(.045,.48,4);
+ for(let i=0;i<950;i++){
+  const x=(Math.random()-.5)*34,z=(Math.random()-.5)*34;
+  const g=new THREE.Mesh(grassGeo,grassMat);
+  g.position.set(x,.22,z);
+  g.rotation.z=(Math.random()-.5)*.5;
+  scene.add(g);
+  leaves.push(g);
+ }
+
+ // Flowers persisted in garden
+ if(data.plants.length===0){
+  for(let i=0;i<8;i++)addPlant(false,true);
+  data.history.unshift({
+   date:new Date().toISOString(),type:'Garden opened',
+   detail:'The first seeds of our garden were planted.'
+  });
+  save();
+ }else{
+  data.plants.forEach(p=>makeFlower(p));
+ }
+ updateUI();
+ renderer.domElement.addEventListener('pointerdown',selectFlower);
+ animate();
 }
 
-const clock=new THREE.Clock();
+const palette=[
+ {name:'Blush Rose',color:'#ee85aa',center:'#f6ca66'},
+ {name:'Lavender Dream',color:'#b79ae9',center:'#ffe0a0'},
+ {name:'Golden Sunflower',color:'#ffc85d',center:'#76502c'},
+ {name:'Snow Blossom',color:'#fff0ed',center:'#f3c56c'},
+ {name:'Pink Peony',color:'#f29bbd',center:'#e7c46e'}
+];
+
+function makeFlower(p){
+ const group=new THREE.Group();
+ group.position.set(p.x,.31,p.z);
+ group.userData.id=p.id;
+ const stemMat=mat('#3e8650');
+ const stem=new THREE.Mesh(
+  new THREE.CylinderGeometry(.035,.065,1,10),stemMat
+ );
+ stem.position.y=.5;
+ group.add(stem);
+
+ // Leaves attached to their own pivot groups
+ for(let i=0;i<4;i++){
+  const pivot=new THREE.Group();
+  pivot.position.set(0,.24+i*.17,0);
+  const leaf=new THREE.Mesh(
+   new THREE.SphereGeometry(1,16,10),
+   new THREE.MeshPhysicalMaterial({
+    color:'#479c5d',roughness:.42,clearcoat:.5,
+    clearcoatRoughness:.3
+   })
+  );
+  leaf.scale.set(.36,.095,.14);
+  leaf.position.set(i%2===0?.24:-.24,.05,0);
+  pivot.rotation.z=i%2===0?-.5:.5;
+  pivot.add(leaf);
+  group.add(pivot);
+  leaves.push(pivot);
+  pivot.userData.wind=Math.random()*5;
+ }
+
+ const spec=palette[p.kind%palette.length];
+ const center=new THREE.Mesh(
+  new THREE.SphereGeometry(.14,20,16),mat(spec.center,.35)
+ );
+ center.position.y=1;
+ group.add(center);
+
+ // Many individual curved-looking petals
+ const petalMat=new THREE.MeshPhysicalMaterial({
+  color:spec.color,roughness:.32,metalness:0,
+  clearcoat:.55,clearcoatRoughness:.3,
+  side:THREE.DoubleSide
+ });
+ for(let ring=0;ring<2;ring++){
+  const count=ring===0?10:8;
+  for(let i=0;i<count;i++){
+   const a=i*Math.PI*2/count+ring*.24;
+   const petal=new THREE.Mesh(
+    new THREE.SphereGeometry(1,18,14),petalMat
+   );
+   petal.scale.set(.22,.075,.39);
+   petal.position.set(
+    Math.cos(a)*.25,1-ring*.035,Math.sin(a)*.25
+   );
+   petal.rotation.y=a;
+   petal.rotation.x=-.2;
+   group.add(petal);
+  }
+ }
+ // Seed texture dots
+ for(let i=0;i<18;i++){
+  const dot=new THREE.Mesh(
+   new THREE.SphereGeometry(.018,6,6),
+   mat('#93602f')
+  );
+  const a=i*2.4;
+  dot.position.set(Math.cos(a)*.09,1.13,Math.sin(a)*.09);
+  group.add(dot);
+ }
+ group.traverse(o=>{
+  if(o.isMesh)o.castShadow=true;
+ });
+ const age=daysOld(p);
+ const scale=growth(p);
+ group.scale.setScalar(scale);
+ group.userData.baseScale=scale;
+ group.userData.wind=Math.random()*10;
+ scene.add(group);
+ objects.push(group);
+ return group;
+}
+
+function daysOld(p){
+ return Math.max(0,(Date.now()-new Date(p.plantedAt).getTime())/86400000);
+}
+function growth(p){
+ const age=daysOld(p);
+ const care=Math.min(1,p.waterings*.12);
+ return Math.min(.95,.12+age*.07+care*.7);
+}
+
+function addPlant(record=true,initial=false){
+ const spec=palette[Math.floor(Math.random()*palette.length)];
+ const p={
+  id:'flower_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+  name:spec.name,
+  kind:palette.indexOf(spec),
+  plantedAt:new Date().toISOString(),
+  waterings:0,
+  lastWatered:null,
+  x:(Math.random()-.5)*10,
+  z:(Math.random()-.5)*10-2
+ };
+ data.plants.push(p);
+ const obj=makeFlower(p);
+ selected=p.id;
+ if(record){
+  log('Planted',p.name+' was planted in the garden.');
+  message('A new little life has begun. 🌱');
+ }else updateUI();
+ return obj;
+}
+
+function selectFlower(e){
+ const rect=renderer.domElement.getBoundingClientRect();
+ mouse=new THREE.Vector2(
+  ((e.clientX-rect.left)/rect.width)*2-1,
+  -((e.clientY-rect.top)/rect.height)*2+1
+ );
+ raycaster=new THREE.Raycaster();
+ raycaster.setFromCamera(mouse,camera);
+ const hits=raycaster.intersectObjects(objects,true);
+ if(!hits.length)return;
+ let obj=hits[0].object;
+ while(obj.parent&&!obj.userData.id)obj=obj.parent;
+ if(obj.userData.id){
+  selected=obj.userData.id;
+  const p=data.plants.find(x=>x.id===selected);
+  $('selected').textContent=p.name+' · '+p.waterings+' waterings · '+Math.floor(daysOld(p))+' days old';
+  message('You selected '+p.name+'. Give it a little love. 🌸');
+ }
+}
+
+function waterSelected(){
+ const p=data.plants.find(x=>x.id===selected);
+ if(!p){message('First tap a flower to select it.');return}
+ const day=today();
+ if(p.lastWatered===day){
+  message('This flower has had its water today. Let it rest. 💗');
+  return;
+ }
+ p.waterings++;
+ p.lastWatered=day;
+ data.totalWater++;
+ log('Watered',p.name+' received water and care.');
+ makeWater(p);
+ const obj=objects.find(o=>o.userData.id===p.id);
+ if(obj)obj.userData.baseScale=growth(p);
+ message('Watering '+p.name+'! Watch it grow. 💧');
+ updateUI();
+}
+
+function makeWater(p){
+ const group=new THREE.Group();
+ group.position.set(p.x,3.8,p.z);
+ const material=new THREE.MeshPhysicalMaterial({
+  color:'#a8eaff',roughness:.05,metalness:.1,
+  transparent:true,opacity:.8
+ });
+ for(let i=0;i<32;i++){
+  const d=new THREE.Mesh(
+   new THREE.SphereGeometry(.035+Math.random()*.025,8,8),
+   material
+  );
+  d.position.set((Math.random()-.5)*1.3,Math.random()*1.1,
+   (Math.random()-.5)*1.3);
+  group.add(d);
+ }
+ scene.add(group);
+ drops.push({group,life:0,x:p.x,z:p.z});
+ const ring=new THREE.Mesh(
+  new THREE.RingGeometry(.08,.12,32),
+  new THREE.MeshBasicMaterial({
+   color:'#b2eaff',transparent:true,opacity:.8,side:THREE.DoubleSide
+  })
+ );
+ ring.rotation.x=-Math.PI/2;
+ ring.position.set(p.x,.36,p.z);
+ scene.add(ring);
+ ripples.push({mesh:ring,life:0});
+}
+
+function diary(){
+ $('diaryintro').textContent=data.name+' ♥ '+data.love+' · Our private garden';
+ $('events').innerHTML='';
+ data.history.forEach(e=>{
+  const div=document.createElement('div');
+  div.className='event';
+  const d=new Date(e.date);
+  div.textContent='🌷 '+e.type+' — '+d.toLocaleString()+' | '+e.detail;
+  $('events').appendChild(div);
+ });
+ $('diary').style.display='block';
+}
+
 function animate(){
  requestAnimationFrame(animate);
  const t=clock.getElapsedTime();
- butterflies.forEach((b,i)=>{
-  b.position.x+=Math.sin(t*.7+i)*.002;
-  b.position.y+=Math.sin(t*2+i)*.003;
-  b.rotation.z=Math.sin(t*7+i)*.35;
+ objects.forEach(o=>{
+  const target=o.userData.baseScale;
+  const s=o.scale.x;
+  const next=THREE.MathUtils.lerp(s,target,.012);
+  o.scale.setScalar(next);
+  o.rotation.z=Math.sin(t*1.3+o.userData.wind)*.018;
  });
- scene.children.forEach(o=>{
-  if(o.userData.float)o.position.y=1+Math.sin(t*2)*.12;
+ leaves.forEach((o,i)=>{
+  o.rotation.z+=Math.sin(t*1.2+(o.userData.wind||i))*.0007;
+ });
+ drops=drops.filter(d=>{
+  d.life+=.025;
+  d.group.position.y-=.09;
+  d.group.children.forEach(c=>c.position.x+=Math.sin(d.life*12)*.002);
+  if(d.life>1.4){scene.remove(d.group);return false}
+  return true;
+ });
+ ripples=ripples.filter(r=>{
+  r.life+=.025;
+  r.mesh.scale.setScalar(1+r.life*5);
+  r.mesh.material.opacity=Math.max(0,.8-r.life);
+  if(r.life>1){scene.remove(r.mesh);return false}
+  return true;
  });
  controls.update();
  renderer.render(scene,camera);
 }
-animate();
 
-addEventListener('resize',()=>{
+$('enter').onclick=()=>{
+ data.name=$('myname').value.trim()||'You';
+ data.love=$('lovename').value.trim()||'Your love';
+ if(!data.created)data.created=today();
+ $('setup').style.display='none';
+ init();
+ save();
+};
+$('water').onclick=waterSelected;
+$('plant').onclick=()=>addPlant(true);
+$('diarybtn').onclick=diary;
+$('close').onclick=()=>$('diary').style.display='none';
+$('sky').onclick=()=>{
+ night=!night;
+ scene.background=new THREE.Color(night?'#10152d':'#b9d5db');
+ scene.fog.color.copy(scene.background);
+ $('sky').textContent=night?'☀️ Day':'🌙 Night';
+ message(night?'A quiet night in our garden. ✨':'The sun is back. 🌷');
+};
+window.addEventListener('resize',()=>{
+ if(!camera)return;
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+
+load();
 </script>
 </body>
-</html>
+ </html>
  
- background:linear-gradient(#a9c8df 0%,#f7d9df 43%,#b4d4a0 44%,#4d9860 100%);
-}
-.sun{
- position:absolute;top:8%;right:13%;
- width:75px;height:75px;border-radius:50%;
- background:#fff0bb;box-shadow:0 0 45px 20px #fff0a855;
-}
-.cloud{
- position:absolute;width:110px;height:28px;border-radius:30px;
- background:#fff9f4;opacity:.7;top:17%;
- animation:drift 35s linear infinite;
-}
-.cloud:before,.cloud:after{
- content:"";position:absolute;background:inherit;border-radius:50%;
- width:42px;height:42px;top:-19px;left:17px;
-}
-.cloud:after{left:52px;width:53px;height:53px;top:-25px}
-.c2{top:28%;left:45%;transform:scale(.7);animation-duration:48s}
-@keyframes drift{from{left:-140px}to{left:110%}}
-.hill{
- position:absolute;bottom:40%;width:85%;height:170px;
- background:#8bbd8b;border-radius:50% 50% 0 0;
-}
-.h1{left:-25%;background:#93bd91}
-.h2{right:-35%;background:#77ad80;transform:scale(1.2)}
-.far-tree{
- position:absolute;bottom:42%;left:5%;width:85px;height:170px;
- background:#528c65;border-radius:50% 50% 12% 12%;
- box-shadow:35px 15px 0 #649b6d,70px 25px 0 #4c855f;
-}
-.tree2{left:auto;right:5%;transform:scale(.85);background:#588d60}
-.ground{
- position:absolute;bottom:0;width:100%;height:48%;
- background:linear-gradient(#76b978,#347b4c);
-}
-.path{
- position:absolute;bottom:-12%;left:34%;width:34%;height:65%;
- background:#d7c5a9;
- clip-path:polygon(42% 0,63% 0,100% 100%,0 100%);
-}
-.path:after{
- content:"";position:absolute;inset:0;
- background:repeating-linear-gradient(0deg,transparent 0 35px,#b6a58c 36px 38px);
-}
-.bed{
- position:absolute;bottom:7%;width:30%;height:24%;
- background:linear-gradient(#554e40,#765b4c);
- border-radius:48% 48% 20% 20%;
- border:5px solid #b58a70;
- box-shadow:inset 0 8px 12px #382f2d;
-}
-.bed.left{left:2%}
-.bed.right{right:2%}
-.pond{
- position:absolute;bottom:10%;left:39%;width:23%;height:13%;
- background:linear-gradient(130deg,#9ddde0,#438da7,#b4e5df);
- border:6px solid #e4c9a4;border-radius:50%;
- box-shadow:0 0 18px #b9f0e9;
-}
-.ripple{
- position:absolute;top:35%;left:20%;width:60%;height:20%;
- border-top:2px solid #ffffff9c;border-radius:50%;
- animation:ripple 3s infinite;
-}
-@keyframes ripple{50%{transform:scale(1.2);opacity:.2}}
-.arch{
- position:absolute;bottom:35%;left:38%;width:25%;height:32%;
- border:12px solid #8a594d;border-bottom:0;
- border-radius:100px 100px 0 0;
-}
-.arch:before{
- content:"";position:absolute;inset:5px 0 0;
- border:3px dashed #d7a5b2;border-bottom:0;
- border-radius:90px 90px 0 0;
-}
-.lights{
- position:absolute;inset:0;
- background-image:radial-gradient(#fff4ae 2px,transparent 3px);
- background-size:32px 28px;
- opacity:.7;animation:twinkle 2s infinite alternate;
-}
-@keyframes twinkle{to{opacity:.2}}
-.plants{
- position:absolute;bottom:24%;left:5%;right:5%;
- height:35%;display:flex;align-items:end;justify-content:space-around;
- pointer-events:none;
-}
-.plant{
- width:65px;height:130px;position:relative;
- transform-origin:bottom;animation:sway 4s ease-in-out infinite alternate;
-}
-@keyframes sway{to{transform:rotate(4deg)}}
-.plant svg{width:100%;height:100%;overflow:visible}
-.bloom{
- position:absolute;bottom:55%;left:50%;transform:translateX(-50%);
- width:32px;height:32px;
-}
-.bloom svg{overflow:visible}
-.butterfly{
- position:absolute;font-size:24px;z-index:5;
- animation:fly 11s ease-in-out infinite alternate;
-}
-@keyframes fly{
- 0%{transform:translate(0,0) rotate(-12deg)}
- 30%{transform:translate(65px,-70px) rotate(15deg)}
- 65%{transform:translate(-25px,-125px) rotate(-15deg)}
- 100%{transform:translate(80px,-35px) rotate(10deg)}
-}
-.b1{left:20%;top:45%}
-.b2{left:70%;top:55%;animation-delay:-4s}
-.b3{left:50%;top:65%;animation-delay:-7s}
-.bird{position:absolute;top:35%;left:-20px;font-size:24px;
- animation:bird 20s linear infinite}
-@keyframes bird{to{left:110%}}
-.spark{
- position:absolute;color:#fff5bd;
- animation:twinkle 1.5s infinite alternate;
-}
-.spark1{top:45%;left:15%}.spark2{top:58%;right:14%}
-.spark3{top:69%;left:75%}
-.welcome{
- position:absolute;top:5%;left:50%;transform:translateX(-50%);
- text-align:center;color:#fff;
- text-shadow:0 2px 8px #4b674c;
- width:90%;font-size:19px;font-style:italic;
-}
-.garden-label{
- position:absolute;bottom:2%;left:0;right:0;
- color:white;text-align:center;text-shadow:0 2px 5px #234;
- font-size:13px;
-}
-.panel{
- padding:22px 12px 30px;text-align:center;
- background:#f9edf5;
-}
-.panel h2{font-weight:normal;margin:5px}
-.tools{
- display:flex;justify-content:center;flex-wrap:wrap;gap:9px;
- margin:17px auto;max-width:500px;
-}
-button{
- border:1px solid #d8b1ce;background:#fff8fc;
- color:#774d70;border-radius:25px;padding:12px 17px;
- font-family:Georgia,serif;font-size:14px;
- box-shadow:0 3px 9px #8b5b7220;
-}
-button:active{transform:scale(.95)}
-button.primary{background:#bc83ac;color:white}
-#status{font-style:italic;min-height:25px}
-#total{font-size:13px;color:#97708d}
-.note{
- margin:20px auto;max-width:340px;padding:20px;
- border:1px solid #dfc3d8;border-radius:15px;
- background:#fff9fc;font-style:italic;line-height:1.8;
-}
-footer{text-align:center;padding:20px;color:#a17a9c;font-size:13px}
-</style>
-</head>
-<body>
-<header>
-<h1>Our Secret Garden</h1>
-<p>A little world that grows with us ♡</p>
-</header>
-
-<div class="scene" id="scene">
-<div class="sun"></div>
-<div class="cloud" style="left:15%"></div>
-<div class="cloud c2"></div>
-<div class="hill h1"></div>
-<div class="hill h2"></div>
-<div class="far-tree"></div>
-<div class="far-tree tree2"></div>
-<div class="ground"></div>
-<div class="path"></div>
-<div class="pond"><div class="ripple"></div></div>
-<div class="arch"><div class="lights"></div></div>
-
-<div class="welcome">Where every little thing blooms with love</div>
-<div class="bird">♡</div>
-<div class="butterfly b1">🦋</div>
-<div class="butterfly b2">🦋</div>
-<div class="butterfly b3">🦋</div>
-<div class="spark spark1">✧</div>
-<div class="spark spark2">✦</div>
-<div class="spark spark3">✧</div>
-
-<div class="plants" id="plants"></div>
-<div class="garden-label">Our garden • Growing one day at a time</div>
-</div>
-
-<section class="panel">
-<h2>Care for our garden</h2>
-<p>Every little act of care brings something beautiful to life.</p>
-
-<div class="tools">
-<button class="primary" onclick="water()">💧 Water plants</button>
-<button onclick="plant()">🌱 Plant a seed</button>
-<button onclick="addButterfly()">🦋 Invite a butterfly</button>
-<button onclick="undo()">↶ Undo</button>
-</div>
-
-<p id="status">The garden is waiting for your touch.</p>
-<p id="total">Plants grown: 0</p>
-
-<div class="note">
-"Some things are too beautiful to be given once.<br>
-So I made you a little world<br>
-that we can grow forever. ♡"
-</div>
-<button onclick="changeSky()">☀ Change the sky</button>
-<button onclick="resetGarden()">Start a fresh garden</button>
-</section>
-<footer>Made with love, just for you. ♡</footer>
-
-<script>
-let flowers=JSON.parse(localStorage.getItem("gardenFlowers")||"[]");
-let butterflies=0;
-let history=[];
-let night=false;
-
-function save(){
- localStorage.setItem("gardenFlowers",JSON.stringify(flowers));
-}
-function drawPlant(type){
- const colors={
- rose:["#e66b91","#f7a5bd"],
- lavender:["#9874c9","#c3a4e7"],
- sunflower:["#f5b83c","#ffdf72"],
- tulip:["#e989b0","#f5bfd5"]
- };
- let c=colors[type]||colors.rose;
- let el=document.createElement("div");
- el.className="plant";
- el.innerHTML=`
- <svg viewBox="0 0 70 140">
- <path d="M35 140 Q25 100 36 60 Q42 35 35 15"
- fill="none" stroke="#286d42" stroke-width="4"/>
- <path d="M34 110 Q5 90 10 72 Q35 72 34 110"
- fill="#4b9855"/>
- <path d="M36 95 Q65 75 60 58 Q35 61 36 95"
- fill="#68ad5f"/>
- <path d="M35 70 Q10 52 18 39 Q37 42 35 70"
- fill="#438e50"/>
- <path d="M35 115 Q57 95 65 103 Q55 124 35 115"
- fill="#70ae64"/>
- </svg>
- <div class="bloom">
- <svg viewBox="0 0 50 50">
- <g fill="${c[0]}">
- <ellipse cx="25" cy="12" rx="9" ry="13"/>
- <ellipse cx="25" cy="38" rx="9" ry="13"/>
- <ellipse cx="12" cy="25" rx="13" ry="9"/>
- <ellipse cx="38" cy="25" rx="13" ry="9"/>
- <ellipse cx="16" cy="16" rx="9" ry="12"/>
- <ellipse cx="34" cy="16" rx="9" ry="12"/>
- </g>
- <circle cx="25" cy="25" r="8" fill="${c[1]}"/>
- <circle cx="25" cy="25" r="4" fill="#e8b44e"/>
- </svg>
- </div>`;
- return el;
-}
-function render(){
- let area=document.getElementById("plants");
- area.innerHTML="";
- flowers.forEach(f=>area.appendChild(drawPlant(f)));
- document.getElementById("total").textContent=
- "Plants grown: "+flowers.length+"  •  Butterflies invited: "+butterflies;
- save();
-}
-function water(){
- history.push([...flowers]);
- if(flowers.length===0){flowers.push("rose")}
- else{
- flowers=flowers.map(f=>f);
- flowers.push(["rose","lavender","tulip"][Math.floor(Math.random()*3)]);
- }
- render();
- document.getElementById("status").textContent="A little more life has bloomed. ♡";
-}
-function plant(){
- history.push([...flowers]);
- flowers.push(["rose","lavender","sunflower","tulip"][Math.floor(Math.random()*4)]);
- render();
- document.getElementById("status").textContent="A new seed has found its home. 🌱";
-}
-function addButterfly(){
- butterflies++;
- let b=document.createElement("div");
- b.className="butterfly";
- b.textContent="🦋";
- b.style.left=(10+Math.random()*75)+"%";
- b.style.top=(30+Math.random()*40)+"%";
- document.getElementById("scene").appendChild(b);
- document.getElementById("status").textContent="A butterfly has found our garden!";
- document.getElementById("total").textContent=
- "Plants grown: "+flowers.length+" • Butterflies invited: "+butterflies;
-}
-function undo(){
- if(history.length){
- flowers=history.pop();
- render();
- document.getElementById("status").textContent="One little step undone.";
- }else{
- document.getElementById("status").textContent="Nothing to undo yet.";
- }
-}
-function resetGarden(){
- if(confirm("Would you like to start a fresh garden?")){
- flowers=[];history=[];butterflies=0;
- document.querySelectorAll(".butterfly").forEach(b=>{
- if(!b.classList.contains("b1")&&!b.classList.contains("b2")&&!b.classList.contains("b3"))b.remove();
- });
- render();
- document.getElementById("status").textContent="A new beginning. ♡";
- }
-}
-function changeSky(){
- night=!night;
- document.getElementById("scene").style.background=night?
- "linear-gradient(#242d55 0%,#55517d 43%,#537d69 44%,#24583e 100%)":
- "linear-gradient(#a9c8df 0%,#f7d9df 43%,#b4d4a0 44%,#4d9860 100%)";
- document.getElementById("status").textContent=night?
- "A quiet moonlit garden. ✨":"The sunshine is back. ☀";
-}
-render();
-</script>
-</body>
-</html>
