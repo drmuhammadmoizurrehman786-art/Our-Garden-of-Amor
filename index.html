@@ -20,6 +20,411 @@ header p{font-style:italic;margin:8px;font-size:14px}
 .scene{
  height:650px;max-height:76vh;min-height:510px;
  position:relative;overflow:hidden;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>OUR WORLD — A Garden of Two</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#182b35;font-family:Georgia,serif}
+#world{position:fixed;inset:0}
+#ui{position:fixed;inset:0;pointer-events:none;color:white}
+header{
+ position:absolute;top:12px;left:0;right:0;text-align:center;
+ text-shadow:0 2px 12px #182b35
+}
+header h1{font-weight:normal;letter-spacing:4px;margin:5px;font-size:25px}
+header p{font-size:12px;font-style:italic;margin:5px}
+.panel{
+ position:absolute;bottom:0;left:0;right:0;
+ background:linear-gradient(transparent,#172b2beF 12%);
+ padding:28px 10px 15px;pointer-events:auto;
+}
+.tools{display:flex;gap:8px;overflow-x:auto;padding:7px 3px}
+button{
+ flex-shrink:0;background:#f5e4ed;color:#68445f;
+ border:1px solid #e6b9d2;border-radius:22px;
+ padding:10px 14px;font:14px Georgia
+}
+button.active{background:#bd83a9;color:white}
+#status{text-align:center;font-size:12px;margin:4px}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#hint{position:absolute;top:85px;left:0;right:0;text-align:center;
+ font-size:12px;text-shadow:0 2px 6px black}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="ui">
+<header>
+<h1>OUR WORLD</h1>
+<p>A little universe made by two hearts ♡</p>
+</header>
+<div id="hint">Drag to explore • Pinch to zoom • Choose an object to build</div>
+<div class="panel">
+ <div class="tools" id="library">
+  <button onclick="add('tree')">🌳 Blossom tree</button>
+  <button onclick="add('rose')">🌹 Rose garden</button>
+  <button onclick="add('lavender')">💜 Lavender</button>
+  <button onclick="add('lamp')">🏮 Lantern</button>
+  <button onclick="add('bench')">🪑 Bench</button>
+  <button onclick="add('arch')">🌸 Rose arch</button>
+  <button onclick="add('pond')">💧 Pond</button>
+  <button onclick="add('crystal')">✨ Crystal</button>
+  <button onclick="add('fountain')">⛲ Fountain</button>
+  <button onclick="add('heart')">💗 Heart</button>
+ </div>
+ <div class="controls">
+  <button onclick="rotate(-.25)">↶ Rotate</button>
+  <button onclick="rotate(.25)">Rotate ↷</button>
+  <button onclick="resize(.8)">− Size</button>
+  <button onclick="resize(1.25)">+ Size</button>
+  <button onclick="undo()">↶ Undo</button>
+  <button onclick="removeSelected()">Delete</button>
+  <button onclick="mode()">Move / Place</button>
+  <button onclick="sky()">☀ Day / Night</button>
+  <button onclick="cinema()">🎬 Movie view</button>
+ </div>
+ <div id="status">Your world is waiting to be created. ♡</div>
+</div>
+</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9dbbd1);
+scene.fog=new THREE.Fog(0x9dbbd1,35,100);
+
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,200);
+camera.position.set(15,13,20);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+document.getElementById('world').appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,1,0);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI*.47;
+controls.minDistance=5;
+controls.maxDistance=45;
+
+scene.add(new THREE.HemisphereLight(0xffe8ed,0x405a42,2));
+const sun=new THREE.DirectionalLight(0xffe1b6,3);
+sun.position.set(-12,22,12);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(65,65),
+ new THREE.MeshStandardMaterial({color:0x477d50,roughness:1})
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+function mat(color,roughness=.8){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+function mesh(geo,material,x,y,z,parent=scene){
+ const m=new THREE.Mesh(geo,material);
+ m.position.set(x,y,z);
+ m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+
+const green=mat(0x39794c);
+const wood=mat(0x79503e);
+const pink=mat(0xe58aaf);
+const gold=mat(0xe8c278);
+const white=mat(0xffe8ef);
+
+function tree(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ mesh(new THREE.CylinderGeometry(.23,.4,3,9),wood,0,1.5,0,g);
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  const b=mesh(new THREE.IcosahedronGeometry(1.15,2),
+   mat(i%2?0x679a66:0x54875e),
+   Math.cos(a)*.65,3.1+(i%3)*.3,Math.sin(a)*.65,g);
+  b.scale.set(1,1.15,1);
+ }
+ for(let i=0;i<20;i++){
+  const a=Math.random()*Math.PI*2;
+  const r=Math.random()*1.5;
+  mesh(new THREE.SphereGeometry(.13,8,8),pink,
+   Math.cos(a)*r,3+Math.random()*1.5,Math.sin(a)*r,g);
+ }
+ return g;
+}
+
+function flowers(x,z,color=0xe88bb0){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ const petal=mat(color);
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9;
+  const h=.5+Math.random()*.5;
+  mesh(new THREE.CylinderGeometry(.025,.035,h,6),green,
+   Math.cos(a)*.3,h/2,Math.sin(a)*.3,g);
+  const head=new THREE.Group();g.add(head);
+  head.position.set(Math.cos(a)*.3,h,Math.sin(a)*.3);
+  for(let j=0;j<5;j++){
+   const t=j*Math.PI*2/5;
+   const p=mesh(new THREE.SphereGeometry(.13,10,8),petal,
+    Math.cos(t)*.15,0,Math.sin(t)*.15,head);
+   p.scale.set(.75,1.5,.75);
+  }
+  mesh(new THREE.SphereGeometry(.09,10,8),gold,0,.03,0,head);
+ }
+ return g;
+}
+
+function pond(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ mesh(new THREE.CylinderGeometry(2,2,.3,48),mat(0xb7a38b),0,.15,0,g);
+ const water=mesh(new THREE.CircleGeometry(1.85,48),
+ mat(0x55b8c9,.2),0,.32,0,g);
+ water.rotation.x=-Math.PI/2;
+ return g;
+}
+
+function arch(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ for(let side of [-1,1]){
+  mesh(new THREE.CylinderGeometry(.13,.17,3,12),wood,
+   side*1.4,1.5,0,g);
+ }
+ const top=mesh(new THREE.TorusGeometry(1.4,.15,10,32,Math.PI),
+ wood,0,3,0,g);
+ top.rotation.z=Math.PI;
+ for(let i=0;i<18;i++){
+  const a=Math.PI*i/17;
+  const p=mesh(new THREE.SphereGeometry(.17,10,8),pink,
+   Math.cos(a)*1.4,3+Math.sin(a)*1.4,0,g);
+ }
+ return g;
+}
+
+function lamp(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ mesh(new THREE.CylinderGeometry(.08,.14,2,10),wood,0,1,0,g);
+ mesh(new THREE.SphereGeometry(.25,16,12),gold,0,2.1,0,g);
+ const light=new THREE.PointLight(0xffd58d,2,5);
+ light.position.set(0,2.1,0);g.add(light);
+ return g;
+}
+
+function bench(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ mesh(new THREE.BoxGeometry(2,.18,.6),wood,0,.9,0,g);
+ mesh(new THREE.BoxGeometry(2,.65,.15),wood,0,1.25,-.25,g);
+ for(let x1 of [-.8,.8]){
+  mesh(new THREE.BoxGeometry(.14,.9,.14),wood,x1,.45,0,g);
+ }
+ return g;
+}
+
+function fountain(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ mesh(new THREE.CylinderGeometry(1.2,1.4,.5,32),gold,0,.25,0,g);
+ mesh(new THREE.CylinderGeometry(.7,.8,.35,32),mat(0x80bdc2),0,.65,0,g);
+ mesh(new THREE.CylinderGeometry(.15,.22,1.3,12),gold,0,1.25,0,g);
+ const water=mesh(new THREE.SphereGeometry(.12,12,10),
+ mat(0x9de8f3),0,2,0,g);
+ water.scale.set(.7,1.6,.7);
+ return g;
+}
+
+function heart(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,1,z);
+ const a=mesh(new THREE.SphereGeometry(.6,24,16),mat(0xd95d91),-.35,.3,0,g);
+ const b=mesh(new THREE.SphereGeometry(.6,24,16),mat(0xd95d91),.35,.3,0,g);
+ const tip=mesh(new THREE.ConeGeometry(.85,.9,4),mat(0xd95d91),0,-.35,0,g);
+ tip.rotation.y=Math.PI/4;
+ return g;
+}
+
+function crystal(x,z){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ const c=mesh(new THREE.OctahedronGeometry(.8,0),
+ new THREE.MeshStandardMaterial({color:0xc9a9ff,metalness:.3,roughness:.15}),0,1,0,g);
+ c.scale.y=1.7;
+ const light=new THREE.PointLight(0xc5a5ff,1.5,6);
+ light.position.set(0,1,0);g.add(light);
+ return g;
+}
+
+function make(type,x,z){
+ if(type==='tree')return tree(x,z);
+ if(type==='rose')return flowers(x,z,0xe65c91);
+ if(type==='lavender')return flowers(x,z,0x9976cf);
+ if(type==='lamp')return lamp(x,z);
+ if(type==='bench')return bench(x,z);
+ if(type==='arch')return arch(x,z);
+ if(type==='pond')return pond(x,z);
+ if(type==='fountain')return fountain(x,z);
+ if(type==='heart')return heart(x,z);
+ if(type==='crystal')return crystal(x,z);
+}
+
+let selected=null,objects=[],history=[],placing=false;
+function select(o){
+ selected=o;
+ document.getElementById('status').textContent=
+ 'Selected object • Move it by tapping a new place.';
+}
+
+function add(type){
+ const o=make(type,(Math.random()-.5)*5,(Math.random()-.5)*5);
+ objects.push(o);
+ history.push({type:'add',object:o});
+ select(o);
+ document.getElementById('status').textContent=
+ 'New object added! Tap the garden to position it.';
+ placing=true;
+}
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const hit=new THREE.Vector3();
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!selected||!placing)return;
+ pointer.x=e.clientX/innerWidth*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ if(raycaster.ray.intersectPlane(floor,hit)){
+  selected.position.x=hit.x;
+  selected.position.z=hit.z;
+  placing=false;
+  document.getElementById('status').textContent='Beautifully placed. ♡';
+ }
+});
+
+window.add=function(type){add(type)};
+window.rotate=function(v){if(selected)selected.rotation.y+=v};
+window.resize=function(v){
+ if(selected)selected.scale.multiplyScalar(v);
+};
+window.removeSelected=function(){
+ if(!selected)return;
+ scene.remove(selected);
+ objects=objects.filter(o=>o!==selected);
+ selected=null;
+ document.getElementById('status').textContent='Object removed.';
+};
+window.undo=function(){
+ const h=history.pop();
+ if(h&&h.type==='add'){
+  scene.remove(h.object);
+  objects=objects.filter(o=>o!==h.object);
+  selected=null;
+ }
+};
+window.mode=function(){
+ placing=!placing;
+ document.getElementById('status').textContent=
+ placing?'Tap a new location in the garden.':'Explore your garden.';
+};
+let dark=false;
+window.sky=function(){
+ dark=!dark;
+ const c=dark?0x171d42:0x9dbbd1;
+ scene.background.setHex(c);
+ scene.fog.color.setHex(c);
+ sun.intensity=dark?.35:3;
+ scene.traverse(o=>{
+  if(o.isPointLight)o.intensity=dark?3:2;
+ });
+ document.getElementById('status').textContent=
+ dark?'Our garden beneath the stars.':'A new day in our garden.';
+};
+let cinematic=false;
+window.cinema=function(){
+ cinematic=!cinematic;
+ controls.autoRotate=cinematic;
+ controls.autoRotateSpeed=.7;
+ controls.target.set(0,1,0);
+ document.getElementById('status').textContent=
+ cinematic?'🎬 Cinematic camera activated.':'Camera control restored.';
+};
+
+tree(-7,-6);
+tree(7,-7);
+tree(-8,6);
+tree(8,7);
+arch(0,-6);
+pond(0,2);
+fountain(0,2);
+bench(-3,1);
+lamp(-4,-3);
+lamp(4,-3);
+flowers(-5,4,0xe88bb0);
+flowers(5,4,0x9a78cc);
+flowers(-4,-5,0xffc4d3);
+flowers(4,-5,0xe7a0ba);
+
+const butterflies=[];
+for(let i=0;i<7;i++){
+ const b=new THREE.Group();scene.add(b);
+ const wingmat=new THREE.MeshStandardMaterial({
+ color:i%2?0xf3b5db:0xffe2a5,side:THREE.DoubleSide
+ });
+ for(let s of [-1,1]){
+  const w=mesh(new THREE.SphereGeometry(.18,12,8),wingmat,
+   s*.17,0,0,b);
+  w.scale.set(1.5,1,.3);
+ }
+ b.position.set(Math.random()*12-6,2+Math.random()*3,
+ Math.random()*12-6);
+ butterflies.push(b);
+}
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const t=clock.getElapsedTime();
+ butterflies.forEach((b,i)=>{
+  b.position.x+=Math.sin(t*.7+i)*.002;
+  b.position.y+=Math.sin(t*2+i)*.003;
+  b.rotation.z=Math.sin(t*7+i)*.35;
+ });
+ scene.children.forEach(o=>{
+  if(o.userData.float)o.position.y=1+Math.sin(t*2)*.12;
+ });
+ controls.update();
+ renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
+ 
  background:linear-gradient(#a9c8df 0%,#f7d9df 43%,#b4d4a0 44%,#4d9860 100%);
 }
 .sun{
