@@ -1,1 +1,160 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Garden of Amor ♡</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  text-align: center;
+  color: #714b70;
+  background: linear-gradient(180deg,#fce5f1,#e9ddff,#dff5ed);
+  min-height: 100vh;
+}
+
+header { padding: 35px 15px 10px; }
+
+h1 {
+  font-size: 32px;
+  color: #a34e91;
+}
+
+.subtitle {
+  font-style: italic;
+  font-size: 16px;
+}
+
+.garden {
+  min-height: 380px;
+  margin: 15px;
+  padding: 25px 10px;
+  border-radius: 25px;
+  background: linear-gradient(#f8e9ff,#d9f2d5);
+  border: 2px solid #fff;
+  box-shadow: 0 5px 20px #b995c955;
+}
+
+.flowers {
+  font-size: 42px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.butterflies {
+  font-size: 30px;
+  margin: 15px;
+}
+
+button {
+  border: none;
+  border-radius: 30px;
+  padding: 14px 25px;
+  margin: 10px;
+  font-size: 17px;
+  color: white;
+  background: #bb78b5;
+  box-shadow: 0 4px 10px #8b568855;
+}
+
+button:active { transform: scale(.96); }
+
+#message {
+  font-size: 17px;
+  padding: 10px;
+  min-height: 40px;
+}
+
+footer {
+  padding: 25px;
+  font-style: italic;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="butterflies">🦋 🦋 🦋</div>
+  <h1>Our Garden of Amor ♡</h1>
+  <p class="subtitle">
+    A little world that grows with our love.
+  </p>
+</header>
+
+<div class="garden">
+  <h2>Our Magical Garden 🌷</h2>
+
+  <div class="flowers" id="flowers">
+    🌱 🌷 🌱 🌸 🌱
+    <br>
+    🌼 🌱 🌹 🌱 🌼
+    <br>
+    🌱 🌸 🌱 🌷 🌱
+  </div>
+
+  <div class="butterflies">🦋 ✨ 🦋</div>
+
+  <p id="message">
+    Every beautiful thing begins with a little care. ♡
+  </p>
+
+  <button onclick="waterGarden()">
+    💧 Water Our Garden
+  </button>
+
+  <p id="count">Water drops: 0</p>
+</div>
+
+<footer>
+  Two hearts, one garden, endless memories. ♡
+</footer>
+
+<script>
+let drops = Number(localStorage.getItem("gardenDrops") || 0);
+
+function updateGarden() {
+  document.getElementById("count").innerText =
+    "Water drops: " + drops;
+
+  let flowers = "🌷 🌸 🌼 🌹 🌺 🌻";
+
+  document.getElementById("flowers").innerHTML =
+    "🌱 " + flowers.slice(0, 0);
+
+  let gardenFlowers = ["🌱","🌷","🌸","🌼","🌹","🌺","🌻","💐"];
+
+  let display = "";
+
+  for (let i = 0; i < 9 + Math.min(drops, 30); i++) {
+    display += gardenFlowers[
+      Math.min(1 + Math.floor(drops / 2), 7)
+    ] + " ";
+
+    if ((i + 1) % 5 === 0) display += "<br>";
+  }
+
+  document.getElementById("flowers").innerHTML = display;
+}
+
+function waterGarden() {
+  drops++;
+  localStorage.setItem("gardenDrops", drops);
+
+  updateGarden();
+
+  document.getElementById("message").innerText =
+    "Your love made another flower bloom! ♡ 🦋";
+}
+
+updateGarden();
+</script>
+
+</body>
+</html>
