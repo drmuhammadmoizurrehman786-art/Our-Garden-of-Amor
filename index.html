@@ -550,7 +550,42 @@ window.addEventListener('resize',()=>{
 });
 
 load();
-</script>
+</script> 
+ <script type="module"> 
+  //{
+    apiKey: "AIzaSyC7zuygwF17wJ6_H2lBQO2A_Ye3BsZaXN0",
+    authDomain: "our-garden-of-amor-4878d.firebaseapp.com",
+    databaseURL: "https://our-garden-of-amor-4878d-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "our-garden-of-amor-4878d",
+    storageBucket: "our-garden-of-amor-4878d.firebasestorage.app",
+    messagingSenderId: "916105187650",
+    appId: "1:916105187650:web:6cd35b9b56c28ebf3878db",
+    measurementId: "G-YMJF74MHQM"
+  };
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  set,
+  get,
+  onValue,
+  push
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+window.gardenFirebase = {
+  database,
+  ref,
+  set,
+  get,
+  onValue,
+  push
+};
+
+console.log("Our Garden of Amor connected to Firebase!");
 </body>
  </html>
  
