@@ -83,6 +83,22 @@ small{color:#dbc9dc;line-height:1.6}
 import * as THREE from 'three';
 import {OrbitControls} from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC7zuygwF17wJ6_H2lBQO2A_Ye3BsZaXN0",
+  authDomain: "our-garden-of-amor-4878d.firebaseapp.com",
+  databaseURL: "https://our-garden-of-amor-4878d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "our-garden-of-amor-4878d",
+  storageBucket: "our-garden-of-amor-4878d.firebasestorage.app",
+  messagingSenderId: "916105187650",
+  appId: "1:916105187650:web:6cd35b9b56c28ebf3878db"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const database = getDatabase(firebaseApp);
+const gardenRef = ref(database, "sharedGarden");
 
 const $=id=>document.getElementById(id);
 const KEY='foreverGarden_v3';
@@ -95,13 +111,56 @@ let scene,camera,renderer,controls,raycaster,mouse;
 let selected=null,objects=[],drops=[],ripples=[],leaves=[];
 let night=false,clock=new THREE.Clock();
 
-function save(){localStorage.setItem(KEY,JSON.stringify(data));updateUI()}
-function load(){
- try{
-  const s=localStorage.getItem(KEY);
-  if(s)data=JSON.parse(s);
- }catch(e){console.warn(e)}
+
+
+let cloudApplying = false;
+
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(data));
+  updateUI();
+
+  if(!cloudApplying){
+    set(gardenRef, data).catch(error =>
+      console.error("Garden sync error:", error)
+    );
+  }
 }
+
+function load(){
+  try {
+    const s = localStorage.getItem(KEY);
+    if(s) data = JSON.parse(s);
+  } catch(e) {
+    console.warn(e);
+  }
+
+  onValue(gardenRef, snapshot => {
+    if(!snapshot.exists()){
+      if(data.plants.length || data.history.length){
+        set(gardenRef, data);
+      }
+      return;
+    }
+
+    cloudApplying = true;
+    data = snapshot.val();
+    localStorage.setItem(KEY, JSON.stringify(data));
+
+    if(scene){
+      objects.forEach(o => scene.remove(o));
+      objects = [];
+      selected = null;
+      data.plants.forEach(p => makeFlower(p));
+      $('selected').textContent = 'Select a flower in your garden.';
+    }
+
+    updateUI();
+    cloudApplying = false;
+  }, error => {
+    console.error("Garden loading error:", error);
+  });
+ }
+ 
 function log(type,detail){
  data.history.unshift({date:new Date().toISOString(),type,detail});
  save();
