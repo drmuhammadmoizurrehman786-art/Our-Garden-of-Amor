@@ -1,160 +1,351 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Our Garden of Amor ♡</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Secret Garden 🌷</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Georgia, serif;
-  text-align: center;
-  color: #714b70;
-  background: linear-gradient(180deg,#fce5f1,#e9ddff,#dff5ed);
-  min-height: 100vh;
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Georgia,serif;color:#563e56;
+ background:#f8eaf3;
 }
-
-header { padding: 35px 15px 10px; }
-
-h1 {
-  font-size: 32px;
-  color: #a34e91;
+header{
+ text-align:center;padding:25px 12px 15px;
+ background:linear-gradient(120deg,#f9e2f0,#e9e0fa);
 }
-
-.subtitle {
-  font-style: italic;
-  font-size: 16px;
+h1{font-size:clamp(27px,6vw,42px);font-weight:normal;margin:8px}
+header p{font-style:italic;margin:8px;font-size:14px}
+.scene{
+ height:650px;max-height:76vh;min-height:510px;
+ position:relative;overflow:hidden;
+ background:linear-gradient(#a9c8df 0%,#f7d9df 43%,#b4d4a0 44%,#4d9860 100%);
 }
-
-.garden {
-  min-height: 380px;
-  margin: 15px;
-  padding: 25px 10px;
-  border-radius: 25px;
-  background: linear-gradient(#f8e9ff,#d9f2d5);
-  border: 2px solid #fff;
-  box-shadow: 0 5px 20px #b995c955;
+.sun{
+ position:absolute;top:8%;right:13%;
+ width:75px;height:75px;border-radius:50%;
+ background:#fff0bb;box-shadow:0 0 45px 20px #fff0a855;
 }
-
-.flowers {
-  font-size: 42px;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
+.cloud{
+ position:absolute;width:110px;height:28px;border-radius:30px;
+ background:#fff9f4;opacity:.7;top:17%;
+ animation:drift 35s linear infinite;
 }
-
-.butterflies {
-  font-size: 30px;
-  margin: 15px;
+.cloud:before,.cloud:after{
+ content:"";position:absolute;background:inherit;border-radius:50%;
+ width:42px;height:42px;top:-19px;left:17px;
 }
-
-button {
-  border: none;
-  border-radius: 30px;
-  padding: 14px 25px;
-  margin: 10px;
-  font-size: 17px;
-  color: white;
-  background: #bb78b5;
-  box-shadow: 0 4px 10px #8b568855;
+.cloud:after{left:52px;width:53px;height:53px;top:-25px}
+.c2{top:28%;left:45%;transform:scale(.7);animation-duration:48s}
+@keyframes drift{from{left:-140px}to{left:110%}}
+.hill{
+ position:absolute;bottom:40%;width:85%;height:170px;
+ background:#8bbd8b;border-radius:50% 50% 0 0;
 }
-
-button:active { transform: scale(.96); }
-
-#message {
-  font-size: 17px;
-  padding: 10px;
-  min-height: 40px;
+.h1{left:-25%;background:#93bd91}
+.h2{right:-35%;background:#77ad80;transform:scale(1.2)}
+.far-tree{
+ position:absolute;bottom:42%;left:5%;width:85px;height:170px;
+ background:#528c65;border-radius:50% 50% 12% 12%;
+ box-shadow:35px 15px 0 #649b6d,70px 25px 0 #4c855f;
 }
-
-footer {
-  padding: 25px;
-  font-style: italic;
+.tree2{left:auto;right:5%;transform:scale(.85);background:#588d60}
+.ground{
+ position:absolute;bottom:0;width:100%;height:48%;
+ background:linear-gradient(#76b978,#347b4c);
 }
+.path{
+ position:absolute;bottom:-12%;left:34%;width:34%;height:65%;
+ background:#d7c5a9;
+ clip-path:polygon(42% 0,63% 0,100% 100%,0 100%);
+}
+.path:after{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(0deg,transparent 0 35px,#b6a58c 36px 38px);
+}
+.bed{
+ position:absolute;bottom:7%;width:30%;height:24%;
+ background:linear-gradient(#554e40,#765b4c);
+ border-radius:48% 48% 20% 20%;
+ border:5px solid #b58a70;
+ box-shadow:inset 0 8px 12px #382f2d;
+}
+.bed.left{left:2%}
+.bed.right{right:2%}
+.pond{
+ position:absolute;bottom:10%;left:39%;width:23%;height:13%;
+ background:linear-gradient(130deg,#9ddde0,#438da7,#b4e5df);
+ border:6px solid #e4c9a4;border-radius:50%;
+ box-shadow:0 0 18px #b9f0e9;
+}
+.ripple{
+ position:absolute;top:35%;left:20%;width:60%;height:20%;
+ border-top:2px solid #ffffff9c;border-radius:50%;
+ animation:ripple 3s infinite;
+}
+@keyframes ripple{50%{transform:scale(1.2);opacity:.2}}
+.arch{
+ position:absolute;bottom:35%;left:38%;width:25%;height:32%;
+ border:12px solid #8a594d;border-bottom:0;
+ border-radius:100px 100px 0 0;
+}
+.arch:before{
+ content:"";position:absolute;inset:5px 0 0;
+ border:3px dashed #d7a5b2;border-bottom:0;
+ border-radius:90px 90px 0 0;
+}
+.lights{
+ position:absolute;inset:0;
+ background-image:radial-gradient(#fff4ae 2px,transparent 3px);
+ background-size:32px 28px;
+ opacity:.7;animation:twinkle 2s infinite alternate;
+}
+@keyframes twinkle{to{opacity:.2}}
+.plants{
+ position:absolute;bottom:24%;left:5%;right:5%;
+ height:35%;display:flex;align-items:end;justify-content:space-around;
+ pointer-events:none;
+}
+.plant{
+ width:65px;height:130px;position:relative;
+ transform-origin:bottom;animation:sway 4s ease-in-out infinite alternate;
+}
+@keyframes sway{to{transform:rotate(4deg)}}
+.plant svg{width:100%;height:100%;overflow:visible}
+.bloom{
+ position:absolute;bottom:55%;left:50%;transform:translateX(-50%);
+ width:32px;height:32px;
+}
+.bloom svg{overflow:visible}
+.butterfly{
+ position:absolute;font-size:24px;z-index:5;
+ animation:fly 11s ease-in-out infinite alternate;
+}
+@keyframes fly{
+ 0%{transform:translate(0,0) rotate(-12deg)}
+ 30%{transform:translate(65px,-70px) rotate(15deg)}
+ 65%{transform:translate(-25px,-125px) rotate(-15deg)}
+ 100%{transform:translate(80px,-35px) rotate(10deg)}
+}
+.b1{left:20%;top:45%}
+.b2{left:70%;top:55%;animation-delay:-4s}
+.b3{left:50%;top:65%;animation-delay:-7s}
+.bird{position:absolute;top:35%;left:-20px;font-size:24px;
+ animation:bird 20s linear infinite}
+@keyframes bird{to{left:110%}}
+.spark{
+ position:absolute;color:#fff5bd;
+ animation:twinkle 1.5s infinite alternate;
+}
+.spark1{top:45%;left:15%}.spark2{top:58%;right:14%}
+.spark3{top:69%;left:75%}
+.welcome{
+ position:absolute;top:5%;left:50%;transform:translateX(-50%);
+ text-align:center;color:#fff;
+ text-shadow:0 2px 8px #4b674c;
+ width:90%;font-size:19px;font-style:italic;
+}
+.garden-label{
+ position:absolute;bottom:2%;left:0;right:0;
+ color:white;text-align:center;text-shadow:0 2px 5px #234;
+ font-size:13px;
+}
+.panel{
+ padding:22px 12px 30px;text-align:center;
+ background:#f9edf5;
+}
+.panel h2{font-weight:normal;margin:5px}
+.tools{
+ display:flex;justify-content:center;flex-wrap:wrap;gap:9px;
+ margin:17px auto;max-width:500px;
+}
+button{
+ border:1px solid #d8b1ce;background:#fff8fc;
+ color:#774d70;border-radius:25px;padding:12px 17px;
+ font-family:Georgia,serif;font-size:14px;
+ box-shadow:0 3px 9px #8b5b7220;
+}
+button:active{transform:scale(.95)}
+button.primary{background:#bc83ac;color:white}
+#status{font-style:italic;min-height:25px}
+#total{font-size:13px;color:#97708d}
+.note{
+ margin:20px auto;max-width:340px;padding:20px;
+ border:1px solid #dfc3d8;border-radius:15px;
+ background:#fff9fc;font-style:italic;line-height:1.8;
+}
+footer{text-align:center;padding:20px;color:#a17a9c;font-size:13px}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="butterflies">🦋 🦋 🦋</div>
-  <h1>Our Garden of Amor ♡</h1>
-  <p class="subtitle">
-    A little world that grows with our love.
-  </p>
+<h1>Our Secret Garden</h1>
+<p>A little world that grows with us ♡</p>
 </header>
 
-<div class="garden">
-  <h2>Our Magical Garden 🌷</h2>
+<div class="scene" id="scene">
+<div class="sun"></div>
+<div class="cloud" style="left:15%"></div>
+<div class="cloud c2"></div>
+<div class="hill h1"></div>
+<div class="hill h2"></div>
+<div class="far-tree"></div>
+<div class="far-tree tree2"></div>
+<div class="ground"></div>
+<div class="path"></div>
+<div class="pond"><div class="ripple"></div></div>
+<div class="arch"><div class="lights"></div></div>
 
-  <div class="flowers" id="flowers">
-    🌱 🌷 🌱 🌸 🌱
-    <br>
-    🌼 🌱 🌹 🌱 🌼
-    <br>
-    🌱 🌸 🌱 🌷 🌱
-  </div>
+<div class="welcome">Where every little thing blooms with love</div>
+<div class="bird">♡</div>
+<div class="butterfly b1">🦋</div>
+<div class="butterfly b2">🦋</div>
+<div class="butterfly b3">🦋</div>
+<div class="spark spark1">✧</div>
+<div class="spark spark2">✦</div>
+<div class="spark spark3">✧</div>
 
-  <div class="butterflies">🦋 ✨ 🦋</div>
-
-  <p id="message">
-    Every beautiful thing begins with a little care. ♡
-  </p>
-
-  <button onclick="waterGarden()">
-    💧 Water Our Garden
-  </button>
-
-  <p id="count">Water drops: 0</p>
+<div class="plants" id="plants"></div>
+<div class="garden-label">Our garden • Growing one day at a time</div>
 </div>
 
-<footer>
-  Two hearts, one garden, endless memories. ♡
-</footer>
+<section class="panel">
+<h2>Care for our garden</h2>
+<p>Every little act of care brings something beautiful to life.</p>
+
+<div class="tools">
+<button class="primary" onclick="water()">💧 Water plants</button>
+<button onclick="plant()">🌱 Plant a seed</button>
+<button onclick="addButterfly()">🦋 Invite a butterfly</button>
+<button onclick="undo()">↶ Undo</button>
+</div>
+
+<p id="status">The garden is waiting for your touch.</p>
+<p id="total">Plants grown: 0</p>
+
+<div class="note">
+"Some things are too beautiful to be given once.<br>
+So I made you a little world<br>
+that we can grow forever. ♡"
+</div>
+<button onclick="changeSky()">☀ Change the sky</button>
+<button onclick="resetGarden()">Start a fresh garden</button>
+</section>
+<footer>Made with love, just for you. ♡</footer>
 
 <script>
-let drops = Number(localStorage.getItem("gardenDrops") || 0);
+let flowers=JSON.parse(localStorage.getItem("gardenFlowers")||"[]");
+let butterflies=0;
+let history=[];
+let night=false;
 
-function updateGarden() {
-  document.getElementById("count").innerText =
-    "Water drops: " + drops;
-
-  let flowers = "🌷 🌸 🌼 🌹 🌺 🌻";
-
-  document.getElementById("flowers").innerHTML =
-    "🌱 " + flowers.slice(0, 0);
-
-  let gardenFlowers = ["🌱","🌷","🌸","🌼","🌹","🌺","🌻","💐"];
-
-  let display = "";
-
-  for (let i = 0; i < 9 + Math.min(drops, 30); i++) {
-    display += gardenFlowers[
-      Math.min(1 + Math.floor(drops / 2), 7)
-    ] + " ";
-
-    if ((i + 1) % 5 === 0) display += "<br>";
-  }
-
-  document.getElementById("flowers").innerHTML = display;
+function save(){
+ localStorage.setItem("gardenFlowers",JSON.stringify(flowers));
 }
-
-function waterGarden() {
-  drops++;
-  localStorage.setItem("gardenDrops", drops);
-
-  updateGarden();
-
-  document.getElementById("message").innerText =
-    "Your love made another flower bloom! ♡ 🦋";
+function drawPlant(type){
+ const colors={
+ rose:["#e66b91","#f7a5bd"],
+ lavender:["#9874c9","#c3a4e7"],
+ sunflower:["#f5b83c","#ffdf72"],
+ tulip:["#e989b0","#f5bfd5"]
+ };
+ let c=colors[type]||colors.rose;
+ let el=document.createElement("div");
+ el.className="plant";
+ el.innerHTML=`
+ <svg viewBox="0 0 70 140">
+ <path d="M35 140 Q25 100 36 60 Q42 35 35 15"
+ fill="none" stroke="#286d42" stroke-width="4"/>
+ <path d="M34 110 Q5 90 10 72 Q35 72 34 110"
+ fill="#4b9855"/>
+ <path d="M36 95 Q65 75 60 58 Q35 61 36 95"
+ fill="#68ad5f"/>
+ <path d="M35 70 Q10 52 18 39 Q37 42 35 70"
+ fill="#438e50"/>
+ <path d="M35 115 Q57 95 65 103 Q55 124 35 115"
+ fill="#70ae64"/>
+ </svg>
+ <div class="bloom">
+ <svg viewBox="0 0 50 50">
+ <g fill="${c[0]}">
+ <ellipse cx="25" cy="12" rx="9" ry="13"/>
+ <ellipse cx="25" cy="38" rx="9" ry="13"/>
+ <ellipse cx="12" cy="25" rx="13" ry="9"/>
+ <ellipse cx="38" cy="25" rx="13" ry="9"/>
+ <ellipse cx="16" cy="16" rx="9" ry="12"/>
+ <ellipse cx="34" cy="16" rx="9" ry="12"/>
+ </g>
+ <circle cx="25" cy="25" r="8" fill="${c[1]}"/>
+ <circle cx="25" cy="25" r="4" fill="#e8b44e"/>
+ </svg>
+ </div>`;
+ return el;
 }
-
-updateGarden();
+function render(){
+ let area=document.getElementById("plants");
+ area.innerHTML="";
+ flowers.forEach(f=>area.appendChild(drawPlant(f)));
+ document.getElementById("total").textContent=
+ "Plants grown: "+flowers.length+"  •  Butterflies invited: "+butterflies;
+ save();
+}
+function water(){
+ history.push([...flowers]);
+ if(flowers.length===0){flowers.push("rose")}
+ else{
+ flowers=flowers.map(f=>f);
+ flowers.push(["rose","lavender","tulip"][Math.floor(Math.random()*3)]);
+ }
+ render();
+ document.getElementById("status").textContent="A little more life has bloomed. ♡";
+}
+function plant(){
+ history.push([...flowers]);
+ flowers.push(["rose","lavender","sunflower","tulip"][Math.floor(Math.random()*4)]);
+ render();
+ document.getElementById("status").textContent="A new seed has found its home. 🌱";
+}
+function addButterfly(){
+ butterflies++;
+ let b=document.createElement("div");
+ b.className="butterfly";
+ b.textContent="🦋";
+ b.style.left=(10+Math.random()*75)+"%";
+ b.style.top=(30+Math.random()*40)+"%";
+ document.getElementById("scene").appendChild(b);
+ document.getElementById("status").textContent="A butterfly has found our garden!";
+ document.getElementById("total").textContent=
+ "Plants grown: "+flowers.length+" • Butterflies invited: "+butterflies;
+}
+function undo(){
+ if(history.length){
+ flowers=history.pop();
+ render();
+ document.getElementById("status").textContent="One little step undone.";
+ }else{
+ document.getElementById("status").textContent="Nothing to undo yet.";
+ }
+}
+function resetGarden(){
+ if(confirm("Would you like to start a fresh garden?")){
+ flowers=[];history=[];butterflies=0;
+ document.querySelectorAll(".butterfly").forEach(b=>{
+ if(!b.classList.contains("b1")&&!b.classList.contains("b2")&&!b.classList.contains("b3"))b.remove();
+ });
+ render();
+ document.getElementById("status").textContent="A new beginning. ♡";
+ }
+}
+function changeSky(){
+ night=!night;
+ document.getElementById("scene").style.background=night?
+ "linear-gradient(#242d55 0%,#55517d 43%,#537d69 44%,#24583e 100%)":
+ "linear-gradient(#a9c8df 0%,#f7d9df 43%,#b4d4a0 44%,#4d9860 100%)";
+ document.getElementById("status").textContent=night?
+ "A quiet moonlit garden. ✨":"The sunshine is back. ☀";
+}
+render();
 </script>
-
 </body>
 </html>
